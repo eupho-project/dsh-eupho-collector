@@ -54,3 +54,7 @@
 ## 开发与验证
 
 `node --test test-plugin.js` 在本仓库内用合成事件、内存队列替身和临时私有 socket 测试，不安装 DSH、不读取真实对话或密钥、不联网。`convertTurn({conversation, turn, messages, assets})` 是 [纯转换函数](convert.js)，输入须先由[事件适配层](events.js)完成归属过滤；`pending` 仅为交给 `Sync.enqueue` 的中间状态，不能直接作为 ACF 原件上传。静态源码与离线测试不代表已实机启用、真实对话验证或远端交付。
+
+## 许可证
+
+本项目采用 [Apache License 2.0](LICENSE)。第三方依赖适用各自的许可。
