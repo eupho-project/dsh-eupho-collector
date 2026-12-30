@@ -21,7 +21,7 @@ export function directory(dir) {
 }
 export function readBinding(dir) {
   const binding = JSON.parse(readFileSync(join(directory(dir), 'binding.json'), 'utf8'))
-  if (!uuid.test(binding.instanceId) || !Number.isSafeInteger(binding.userId) || binding.userId <= 0 ||
+  if ((binding.auth !== undefined && binding.auth !== 'dsh') || !uuid.test(binding.instanceId) || !Number.isSafeInteger(binding.userId) || binding.userId <= 0 ||
       !uuid.test(binding.deviceId) || server(binding.url) !== binding.url) throw new SyncError('invalid-binding')
   return binding
 }
@@ -71,15 +71,18 @@ export class Sync {
   #running
   #token
   #target
+  #readToken
   #http
   #blocked = null
-  constructor({ dir, url, instanceId, userId, token, fetcher }) {
+  constructor({ dir, url, instanceId, userId, token, fetcher, readToken }) {
     const id = installation(dir)
     const binding = url ? { url: server(url), instanceId, userId, deviceId: id } : readBinding(dir)
     if (binding.deviceId !== id || !uuid.test(binding.instanceId) || !Number.isSafeInteger(binding.userId) || binding.userId < 1) {
       throw new SyncError('invalid-target')
     }
     this.#token = token
+    this.#readToken = binding.auth === 'dsh' ? readToken : getToken
+    if (!this.#readToken) throw new SyncError('credentials-unavailable')
     this.#http = new Transport(binding.url, fetcher)
     this.#target = binding
     this.#db = new DatabaseSync(join(dir, 'queue.sqlite'))
@@ -203,6 +206,13 @@ export class Sync {
       }
     }))
   }
+  // Only accelerate pending network retries. Never reopen conflicts or an auth lock.
+  retryPending() {
+    return this.#serial(() => {
+      if (this.#blocked) throw new SyncError(this.#blocked)
+      this.#run("UPDATE jobs SET next_at=0 WHERE state='pending' AND next_at>0")
+    })
+  }
   drain(options = {}) {
     if (!this.#running) this.#running = this.#drain(options).finally(() => { this.#running = null })
     return this.#running
@@ -216,7 +226,7 @@ export class Sync {
       if (signal?.aborted) break
       if (!allow(conversation, mediaKinds, maxAssetBytes)) continue
       try {
-        const token = this.#token ?? await getToken(this.#target)
+        const token = this.#token ?? await this.#readToken(this.#target)
         await this.#http.check({ ...this.#target, token }, signal)
         const needs = this.#db.prepare('SELECT object FROM needs WHERE job=?').all(job.id)
         for (const id of [...needs.map(x => x.object), job.id]) {

@@ -43,6 +43,7 @@ export class Transport {
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       })
       const status = response.status
+      if (path === base + '/auth/logout' && method === 'POST' && status === 204) return {}
       if (status !== 200 && !(method === 'PUT' && status === 201)) {
         await response.body?.cancel().catch(() => {})
         throw new SyncError(`http-${status}`, status >= 500 || [408, 429].includes(status))
@@ -79,18 +80,22 @@ export class Transport {
     if (!Number.isSafeInteger(userId) || userId < 1 || me.id !== userId) throw new SyncError('account-mismatch')
   }
 
-  async login(username, password, deviceId, expectedId) {
-    const instanceId = await this.info(expectedId)
+  async login(username, password, deviceId, expectedId, signal) {
+    const instanceId = await this.info(expectedId, signal)
     const result = await this.request(base + '/auth/login', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
+      method: 'POST', signal, headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ username, password, device_id: deviceId }),
     })
     const auth = { instanceId, userId: result.user?.id, token: result.access_token }
     if (typeof auth.token !== 'string' || !auth.token || !Number.isFinite(Date.parse(result.expires_at))) {
       throw new SyncError('invalid-login-response')
     }
-    await this.check(auth)
-    return auth
+    await this.check(auth, signal)
+    return { ...auth, expiresAt: new Date(result.expires_at).toISOString() }
+  }
+
+  async logout(token, signal) {
+    await this.request(base + '/auth/logout', { method: 'POST', token, signal })
   }
 
   async upload(metadata, chunks, token, signal) {

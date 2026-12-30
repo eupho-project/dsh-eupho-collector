@@ -34,8 +34,8 @@ jobs:
           import assert from 'node:assert/strict'
           const [pkg] = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/packed.json'))
           const files = new Set(pkg.files.map(item => item.path))
-          for (const file of ['index.js','cli.js','manage.js','collector.js','events.js','convert.js',
+          for (const file of ['index.js','client.js','native.js','cli.js','manage.js','collector.js','events.js','convert.js',
             'sync.js','transport.js','cordis.patch.yml','locale/en.json','locale/zh.json','icon.svg',
-            'README.md','SYNC.md','package.json']) assert(files.has(file), file)
+            'README.md','SYNC.md','package.json','LICENSE']) assert(files.has(file), file)
           assert(![...files].some(name => name.includes('.sqlite') || name.startsWith('.env')))
           JS

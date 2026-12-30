@@ -86,6 +86,12 @@ export class Collector {
     } else if (binding) out.queue = '暂停中，尚未打开队列'
     return out
   }
+  savePolicy({ media, maxMiB, excludedSessions, excludedProjects }) {
+    requireThat(!this.closed && list(media) && media.every(k => KINDS.includes(k)) &&
+      list(excludedSessions) && list(excludedProjects) && Number.isInteger(maxMiB) && maxMiB >= 1 && maxMiB <= 512)
+    return this.change({ media: [...new Set(media)], mediaChosen: true, maxBytes: maxMiB * MiB,
+      sessions: [...new Set(excludedSessions)], projects: [...new Set(excludedProjects)] })
+  }
   change(update) {
     const next = { ...this.state, ...update }
     const temp = this.path + '.' + randomBytes(8).toString('hex')
@@ -154,8 +160,14 @@ export class Collector {
     this.closed = true
     this.generation.abort()
     this.preview = undefined
+    await this.releaseQueue()
+  }
+  async releaseQueue() {
+    requireThat(this.closed || !this.state.active)
     await Promise.allSettled([this.writes, this.draining, this.scanning])
     this.sync?.close()
+    this.sync = undefined
+    this.binding = undefined
   }
   async command([action, a, b, c, ...extra]) {
     requireThat(!this.closed && !extra.length)
@@ -189,6 +201,11 @@ export class Collector {
     requireThat(this.state.active, '未启用或已暂停，拒绝读取历史。')
     requireThat(!this.scanning, '历史任务进行中，请稍后再试。')
     let range, confirmed
+    if (action === 'retry' && !a) {
+      await this.sync.retryPending()
+      this.drain()
+      return this.status()
+    }
     if (action === 'preview') {
       range = { from: date(a), to: date(b), session: c }
       requireThat(range.from < range.to && (!c || printable(c)))

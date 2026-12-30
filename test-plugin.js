@@ -246,12 +246,12 @@ test('project display exclusion prevents history read; account changes and old u
   await orphan.close()
 })
 
-test('bundle control is local-only and inactive before opt-in; dispose closes the socket', async t => {
+test('explicit legacy directory keeps optional CLI controls; dispose closes the socket', async t => {
   const dir = privateDir(t), { ctx } = host(complete())
   let cleanup
   const previous = process.env.DSH_EUPHO_DIR
   process.env.DSH_EUPHO_DIR = dir
-  try { await apply({ ...ctx, on: () => {}, effect: effect => { cleanup = effect() } }) }
+  try { await apply({ ...ctx, connection: {fetch: {register: () => () => {}}}, on: () => {}, effect: effect => { cleanup = effect() } }) }
   finally {
     if (previous === undefined) delete process.env.DSH_EUPHO_DIR
     else process.env.DSH_EUPHO_DIR = previous

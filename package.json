@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-eupho-collector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Opt-in collection of visible DSH turns for a dedicated Eupho account",
@@ -9,14 +9,22 @@
   "scripts": { "test": "node --test" },
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./convert": "./convert.js",
     "./icon": "./icon.svg",
     "./locale/*.json": "./locale/*.json"
   },
   "files": [
-    "index.js", "convert.js", "events.js", "collector.js", "manage.js",
+    "index.js", "client.js", "native.js", "convert.js", "events.js", "collector.js", "manage.js",
     "sync.js", "transport.js", "cli.js", "SYNC.md", "README.md",
     "icon.svg", "locale/*.json", "cordis.patch.yml"
   ],
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-locale", "@deepseek-ai/dsh-client-ui-plugin-manager"]
+    }
+  }
 }

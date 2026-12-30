@@ -32,6 +32,7 @@ async function login() {
   const deviceId = installation(dir)
   let old
   try { old = readBinding(dir) } catch (e) { if (e.code !== 'ENOENT') throw e }
+  if (old?.auth === 'dsh') throw new SyncError('已使用 DSH 原生登录，请在插件页暂停并重新登录。')
   if (old && (old.url !== client.url || old.deviceId !== deviceId)) throw new SyncError('binding-mismatch')
   const instanceId = await client.info(old?.instanceId)
   console.log(`即将登录 ${client.url}，实例 ${instanceId}。仅绑定账号，不开启采集。`)
