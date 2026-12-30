@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Eupho conversation collector",
+    "description": "Off by default. Requires a dedicated single-user DSH home and profile. Use the local manage.js command to enable or pause, set exclusions, and confirm a history preview. Only visible turns are sent; attachments are opt-in."
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs><linearGradient id="eupho-chat" x1="9" y1="8" x2="25" y2="25" gradientUnits="userSpaceOnUse"><stop stop-color="#51C6AE"/><stop offset="1" stop-color="#456BCF"/></linearGradient></defs>
+  <path fill="url(#eupho-chat)" d="M11 7h14a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H16l-6 5v-5.13A4 4 0 0 1 7 21V11a4 4 0 0 1 4-4Z"/>
+  <path stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 13h6m-6 5h4m6-6v8m-3-3 3 3 3-3"/>
+</svg>

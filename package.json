@@ -1,0 +1,21 @@
+{
+  "name": "@local/dsh-eupho-collector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Opt-in collection of visible DSH turns for a dedicated Eupho account",
+  "type": "module",
+  "engines": { "node": ">=24", "dsh": "0.2.2-rc.5" },
+  "scripts": { "test": "node --test" },
+  "exports": {
+    ".": "./index.js",
+    "./convert": "./convert.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js", "convert.js", "events.js", "collector.js", "manage.js",
+    "sync.js", "transport.js", "cli.js", "SYNC.md", "README.md",
+    "icon.svg", "locale/*.json", "cordis.patch.yml"
+  ],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

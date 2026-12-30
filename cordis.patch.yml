@@ -1,0 +1,4 @@
+- insert:
+    - id: eupho-collector
+      name: '@local/dsh-eupho-collector'
+      config: {}
