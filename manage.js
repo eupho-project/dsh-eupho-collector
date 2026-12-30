@@ -3,7 +3,8 @@ import { isAbsolute, join, resolve } from 'node:path'
 import { createConnection } from 'node:net'
 
 export const HELP = `Eupho 对话采集 • 在 DSH 主机的私人终端操作，不要把命令交给聊天助手
-首次使用：先确认系统账号、DSH_HOME 和 profile 均只归你使用，不接收其他用户或自动化输入。
+新版请使用 DSH 网页「插件 → Eupho 对话采集」。以下仅限旧版显式配置的私人目录。
+确认系统账号、DSH_HOME 和 profile 均只归你使用，不接收其他用户或自动化输入。
   export DSH_EUPHO_DIR="$HOME/.local/state/eupho-private"
   node cli.js login --dir "$DSH_EUPHO_DIR" --url https://服务器 --username 账号
   在同一环境启动已安装本插件的 DSH，或让服务继承 DSH_EUPHO_DIR 再重启。
